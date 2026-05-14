@@ -1,0 +1,52 @@
+# Cobblemon via itzg/minecraft-server. Same shape as vaulthunters,
+# different modpack and a different host port so both can be deployed
+# at once (the bot's `group: minecraft` stops them running together).
+
+name: deadlock-cobblemon
+
+services:
+  cobblemon:
+    image: itzg/minecraft-server:java21
+    container_name: cobblemon
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+    ports:
+      - "25566:25565"
+
+    networks:
+      - deadlock
+
+    environment:
+      EULA: "TRUE"
+
+      MOD_PLATFORM: MODRINTH
+      MODRINTH_PROJECT: cobblemon-fabric
+
+      MEMORY: ${CB_MEMORY:-6G}
+
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: ${RCON_PASSWORD:?RCON_PASSWORD required}
+      RCON_PORT: 25575
+
+      DIFFICULTY: normal
+      MAX_PLAYERS: 10
+      VIEW_DISTANCE: 10
+      SIMULATION_DISTANCE: 8
+      MOTD: "Deadlock Cobblemon"
+      ONLINE_MODE: "true"
+      ENFORCE_WHITELIST: "true"
+      USE_AIKAR_FLAGS: "true"
+      UID: 1000
+      GID: 1000
+
+    volumes:
+      - ./data:/data
+
+    mem_limit: ${CB_MEMORY_LIMIT:-7g}
+
+networks:
+  deadlock:
+    name: deadlock
+    external: true

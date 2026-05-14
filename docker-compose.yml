@@ -1,0 +1,48 @@
+# Bot + socket proxy. Game servers live in games/<n>/ as their own
+# compose projects so updating one doesn't restart the others.
+
+name: deadlock
+
+services:
+  # docker-socket-proxy whitelists Docker API endpoints. The bot can
+  # inspect/start/stop containers but can't create new ones, mount
+  # volumes, or pull images. Mounting /var/run/docker.sock raw into
+  # the bot container would basically give it host root.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3
+    container_name: deadlock-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1   # GET /containers/* — inspect, list
+      INFO: 1
+      POST: 1         # required for start/stop/exec
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - deadlock
+
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: deadlock-bot
+    restart: unless-stopped
+    depends_on:
+      - socket-proxy
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?DISCORD_TOKEN required}
+      GUILD_ID: ${GUILD_ID:?GUILD_ID required}
+      ROLE_NAME: ${ROLE_NAME:-botstart}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DOCKER_HOST: tcp://socket-proxy:2375
+    volumes:
+      - ./config:/config:ro
+    networks:
+      - deadlock
+    mem_limit: 256m
+    mem_reservation: 64m
+
+networks:
+  deadlock:
+    name: deadlock
+    driver: bridge

@@ -1,0 +1,22 @@
+name: cobblemon
+display_name: Cobblemon
+container: cobblemon
+
+status:
+  type: rcon
+  host: cobblemon
+  port: 25575
+  password_ref: cobblemon_rcon
+  command: list
+  parser: minecraft_list
+
+stop:
+  type: rcon
+  command: stop
+  wait_seconds: 30
+
+group: minecraft  # mutually exclusive with vaulthunters
+
+features:
+  whitelist: true
+  auto_shutdown_idle: true

@@ -1,0 +1,48 @@
+# Terraria via beardedio's image.
+#
+# Worlds go directly in ./data — NOT ./data/Worlds/. The image's
+# entrypoint symlinks /config to Terraria's internal Worlds path,
+# so /config/<n>.wld is what the server looks for.
+#
+# First start: drop your existing .wld in ./data/ and set WORLD_NAME
+# to its filename (without .wld). To create a fresh world, run
+# interactively first:
+#   docker compose run --rm terraria
+# follow the prompts, then `exit` once it's running.
+#
+# After bringing this up, allow the port through ufw-docker (NOT
+# plain ufw — the host chain doesn't govern container forwarded
+# traffic):
+#   sudo ufw-docker allow terraria 7777/tcp
+
+name: deadlock-terraria
+
+services:
+  terraria:
+    image: ghcr.io/beardedio/terraria:vanilla-latest
+    container_name: terraria
+    restart: unless-stopped
+
+    # Required for the docker_stdin handler — without these the bot's
+    # writes to the container go nowhere.
+    stdin_open: true
+    tty: true
+
+    ports:
+      - "7777:7777"
+
+    networks:
+      - deadlock
+
+    environment:
+      world: ${WORLD_NAME:-deadlock}.wld
+
+    volumes:
+      - ./data:/config
+
+    mem_limit: 2g
+
+networks:
+  deadlock:
+    name: deadlock
+    external: true

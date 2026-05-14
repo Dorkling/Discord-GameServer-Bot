@@ -1,0 +1,23 @@
+name: terraria
+display_name: Terraria
+container: terraria
+
+# No RCON in vanilla Terraria — write commands to the container's
+# stdin instead. Compose needs stdin_open and tty true for this.
+status:
+  type: docker_stdin
+  container: terraria
+  command: playing
+  parser: terraria_playing
+  settle_seconds: 1.5
+
+stop:
+  type: docker_stdin
+  command: exit
+  wait_seconds: 30
+
+group: null
+
+features:
+  whitelist: false
+  auto_shutdown_idle: true

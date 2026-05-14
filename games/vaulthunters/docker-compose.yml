@@ -1,0 +1,65 @@
+# Vault Hunters via itzg/minecraft-server.
+#
+# Bring up:
+#   cd games/vaulthunters
+#   cp .env.example .env
+#   docker compose up -d
+#   docker compose logs -f    # first start downloads the modpack (~5 GB)
+#
+# World data persists in ./data on the host. Edit configs there with
+# any text editor. To switch modpack version, change MODRINTH_PROJECT
+# below and recreate the container — back up ./data first.
+
+name: deadlock-vaulthunters
+
+services:
+  vaulthunters:
+    image: itzg/minecraft-server:java21
+    container_name: vaulthunters
+    restart: unless-stopped
+
+    stdin_open: true
+    tty: true
+
+    ports:
+      - "25565:25565"
+      # RCON (25575) is bot-only. Stays inside the deadlock network,
+      # no host publish.
+
+    networks:
+      - deadlock
+
+    environment:
+      EULA: "TRUE"
+
+      MOD_PLATFORM: MODRINTH
+      MODRINTH_PROJECT: vault-hunters-official-1-18-2
+      # MODRINTH_VERSION: "Update-12.1.1"   # uncomment to pin
+
+      MEMORY: ${VH_MEMORY:-8G}
+
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: ${RCON_PASSWORD:?RCON_PASSWORD required}
+      RCON_PORT: 25575
+
+      DIFFICULTY: normal
+      MAX_PLAYERS: 10
+      VIEW_DISTANCE: 10
+      SIMULATION_DISTANCE: 8
+      MOTD: "Deadlock Vault Hunters"
+      ONLINE_MODE: "true"
+      ENFORCE_WHITELIST: "true"
+      USE_AIKAR_FLAGS: "true"
+      UID: 1000
+      GID: 1000
+
+    volumes:
+      - ./data:/data
+
+    # Slightly above MEMORY to leave room for off-heap (Netty, mod natives).
+    mem_limit: ${VH_MEMORY_LIMIT:-9g}
+
+networks:
+  deadlock:
+    name: deadlock
+    external: true

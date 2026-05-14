@@ -1,0 +1,24 @@
+# Secrets
+.env
+config/secrets.yml
+
+# Per-game world/save data
+games/*/data/
+games/*/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+*.log

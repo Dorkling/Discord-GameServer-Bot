@@ -1,0 +1,22 @@
+name: vaulthunters
+display_name: Vault Hunters
+container: vaulthunters
+
+status:
+  type: rcon
+  host: vaulthunters
+  port: 25575
+  password_ref: vaulthunters_rcon
+  command: list
+  parser: minecraft_list
+
+stop:
+  type: rcon
+  command: stop
+  wait_seconds: 45  # vault hunters has a lot to write out on save
+
+group: minecraft
+
+features:
+  whitelist: true
+  auto_shutdown_idle: true
